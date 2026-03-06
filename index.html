@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNCIENCIAS | Simulación Prof. Ing. Ángel Rodríguez</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --apple-bg: #f5f5f7;
+            --apple-dark: #1d1d1f;
+            --apple-accent: #0071e3;
+            --sidebar-bg: rgba(255, 255, 255, 0.8);
+            --shadow-soft: 0 10px 30px rgba(0,0,0,0.05);
+            --shadow-hard: 0 20px 50px rgba(0,0,0,0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #eef2f6;
+            color: var(--apple-dark);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Header Estilo Glass --- */
+        header {
+            height: 70px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(25px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            z-index: 1000;
+        }
+
+        .brand h1 { font-size: 1.1rem; font-weight: 700; color: #000; }
+        .brand p { font-size: 0.7rem; color: var(--apple-accent); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .prof-badge { background: #fff; padding: 8px 15px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.05); box-shadow: var(--shadow-soft); text-align: right; }
+        .prof-badge strong { display: block; font-size: 0.85rem; }
+        .prof-badge span { font-size: 0.65rem; color: #86868b; }
+
+        /* --- Main Layout --- */
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            padding: 20px;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        /* Panel Lateral (Origen del Arrastre) */
+        .tools-panel {
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.4);
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .tools-panel h3 { font-size: 0.75rem; color: #86868b; margin-bottom: 5px; text-transform: uppercase; }
+
+        .tool-widget {
+            padding: 14px;
+            background: #fff;
+            border-radius: 14px;
+            border: 1px solid rgba(0,0,0,0.05);
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .tool-widget i { color: var(--apple-accent); width: 20px; text-align: center; }
+
+        /* Área de Trabajo (Destino) */
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .device-switcher {
+            display: flex;
+            background: rgba(0,0,0,0.04);
+            padding: 5px;
+            border-radius: 14px;
+            gap: 5px;
+        }
+
+        .dev-tab {
+            border: none;
+            background: transparent;
+            padding: 8px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #86868b;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+        .dev-tab.active { background: #fff; color: #000; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        .device-container {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            perspective: 2000px;
+        }
+
+        /* Mockup Estilo Apple */
+        .mockup {
+            background: #1d1d1f;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow: var(--shadow-hard);
+            transition: all 0.7s cubic-bezier(0.2, 1, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .desktop { width: 90%; height: 500px; border-radius: 12px; border-bottom: 25px solid #1d1d1f; }
+        .tablet { width: 550px; height: 750px; }
+        .phone { width: 330px; height: 650px; border-radius: 50px; }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            overflow-y: auto;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        /* --- Animación de Arrastre Fantasma --- */
+        .ghost-element {
+            position: fixed;
+            padding: 14px;
+            background: var(--apple-accent);
+            color: white;
+            border-radius: 14px;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0,113,227,0.4);
+        }
+
+        /* --- Contenido del Sitio --- */
+        .sites-header {
+            padding: 20px 40px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .sites-banner {
+            height: 240px;
+            background: #334155;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .sites-body { padding: 30px; display: grid; gap: 20px; }
+
+        .sites-block {
+            background: #fff;
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #f0f0f2;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s;
+        }
+
+        .sites-block.visible { opacity: 1; transform: translateY(0); }
+
+        .drive-pill {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f5f5f7;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* --- Footer (Navegación de Lecciones) --- */
+        footer {
+            height: 110px;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            padding: 0 30px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .lesson-card {
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.08);
+            padding: 14px 22px;
+            border-radius: 18px;
+            cursor: pointer;
+            min-width: 220px;
+            transition: all 0.3s cubic-bezier(0.2, 1, 0.2, 1);
+            position: relative;
+        }
+        .lesson-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hard); border-color: var(--apple-accent); }
+        .lesson-card.active { background: var(--apple-dark); color: white; border-color: var(--apple-dark); }
+        
+        .lesson-card h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 2px; }
+        .lesson-card p { font-size: 0.65rem; color: #86868b; }
+        .lesson-card.active p { color: #d2d2d7; }
+
+        .lesson-card .badge {
+            position: absolute; top: -8px; right: 10px;
+            background: var(--apple-accent); color: white;
+            font-size: 10px; padding: 2px 8px; border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ghost" class="ghost-element"></div>
+
+    <header>
+        <div class="brand">
+            <p>Laboratorio UNCIENCIAS</p>
+            <h1>Simulador de Google Sites</h1>
+        </div>
+
+        <div class="prof-badge">
+            <strong>Prof. Ing. Ángel Rodríguez</strong>
+            <span>Cátedra de Arquitectura Digital</span>
+        </div>
+    </header>
+
+    <main>
+        <aside class="tools-panel">
+            <h3>Panel de Inserción</h3>
+            <div class="tool-widget" id="tool-banner"><i class="fa-solid fa-image"></i> Banner Superior</div>
+            <div class="tool-widget" id="tool-text"><i class="fa-solid fa-align-left"></i> Cuadro de Texto</div>
+            <div class="tool-widget" id="tool-pdf"><i class="fa-solid fa-file-pdf"></i> Archivo Drive (PDF)</div>
+            <div class="tool-widget" id="tool-sheet"><i class="fa-solid fa-table-list"></i> Hoja de Cálculo</div>
+            <div class="tool-widget" id="tool-video"><i class="fa-solid fa-video"></i> Video Tutorial</div>
+        </aside>
+
+        <section class="workspace">
+            <div class="device-switcher">
+                <button class="dev-tab active" onclick="switchDev('desktop', this)"><i class="fa-solid fa-desktop"></i> Escritorio</button>
+                <button class="dev-tab" onclick="switchDev('tablet', this)"><i class="fa-solid fa-tablet"></i> Tablet</button>
+                <button class="dev-tab" onclick="switchDev('phone', this)"><i class="fa-solid fa-mobile-large"></i> Móvil</button>
+            </div>
+
+            <div class="device-container">
+                <div id="mockup" class="mockup desktop">
+                    <div class="screen" id="site-screen">
+                        <div style="padding: 100px 40px; text-align: center; color: #ccc;">
+                            <i class="fa-solid fa-mouse-pointer" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                            <h2>Seleccione un grupo abajo para iniciar la simulación</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="lesson-card active" onclick="runSim('tutorial', this)">
+            <span class="badge">START</span>
+            <h4>PASO A PASO</h4>
+            <p>Aprende a arrastrar contenido.</p>
+        </div>
+        <div class="lesson-card" onclick="runSim('g1', this)">
+            <h4>G1: CAMPUS HUB</h4>
+            <p>Reglamentos y Normas.</p>
+        </div>
+        <div class="lesson-card" onclick="runSim('g2', this)">
+            <h4>G2: ANALÍTICA</h4>
+            <p>Datos desde Drive Sheets.</p>
+        </div>
+        <div class="lesson-card" onclick="runSim('g3', this)">
+            <h4>G3: CIENCIA VIVA</h4>
+            <p>Repositorio de Experimentos.</p>
+        </div>
+    </footer>
+
+    <script>
+        const screen = document.getElementById('site-screen');
+        const mockup = document.getElementById('mockup');
+        const ghost = document.getElementById('ghost');
+
+        function switchDev(type, btn) {
+            document.querySelectorAll('.dev-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            mockup.className = `mockup ${type}`;
+        }
+
+        const data = {
+            tutorial: {
+                banner: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=1200",
+                steps: [
+                    { toolId: 'tool-banner', title: 'Cabecera de Página', desc: 'Arrastra el banner para dar identidad a tu portal.', type: 'banner' },
+                    { toolId: 'tool-text', title: 'Bloque de Instrucción', desc: 'Usa este widget para explicar el propósito del sitio.', type: 'text' }
+                ]
+            },
+            g1: {
+                banner: "https://images.unsplash.com/photo-1523050335392-93851179ae22?q=80&w=1200",
+                steps: [
+                    { toolId: 'tool-banner', title: 'Portal Campus G1', type: 'banner' },
+                    { toolId: 'tool-pdf', title: 'Reglamento 2024', fileName: 'Manual_Convivencia.pdf', icon: 'fa-file-pdf', color: '#ff3b30', type: 'file' },
+                    { toolId: 'tool-text', title: 'Objetivo Institucional', desc: 'Digitalizar el acceso a la normativa universitaria.', type: 'text' }
+                ]
+            },
+            g2: {
+                banner: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1200",
+                steps: [
+                    { toolId: 'tool-banner', title: 'Centro de Datos G2', type: 'banner' },
+                    { toolId: 'tool-sheet', title: 'Estadísticas Académicas', fileName: 'Matriz_Datos_UNCIENCIAS.xlsx', icon: 'fa-table-list', color: '#34c759', type: 'file' }
+                ]
+            },
+            g3: {
+                banner: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=1200",
+                steps: [
+                    { toolId: 'tool-banner', title: 'Ciencia Viva G3', type: 'banner' },
+                    { toolId: 'tool-video', title: 'Laboratorio de Física', type: 'video' },
+                    { toolId: 'tool-text', title: 'Resumen de Hallazgos', desc: 'Descripción técnica de los videos cargados.', type: 'text' }
+                ]
+            }
+        };
+
+        async function runSim(key, btn) {
+            document.querySelectorAll('.lesson-card').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+
+            const lesson = data[key];
+            screen.innerHTML = '<div class="sites-header">Google Sites | Proyecto ' + key.toUpperCase() + '</div>';
+            
+            const body = document.createElement('div');
+            body.className = 'sites-body';
+            screen.appendChild(body);
+
+            for (const step of lesson.steps) {
+                await animateDragAndDrop(step.toolId, step.title);
+                renderElement(step, body, lesson.banner);
+            }
+        }
+
+        function animateDragAndDrop(toolId, label) {
+            return new Promise(resolve => {
+                const toolEl = document.getElementById(toolId);
+                const rect = toolEl.getBoundingClientRect();
+                const destRect = mockup.getBoundingClientRect();
+
+                // Preparar fantasma
+                ghost.innerHTML = toolEl.innerHTML;
+                ghost.style.top = rect.top + 'px';
+                ghost.style.left = rect.left + 'px';
+                ghost.style.width = rect.width + 'px';
+                ghost.style.opacity = '1';
+                ghost.style.transition = 'all 0.8s cubic-bezier(0.19, 1, 0.22, 1)';
+
+                setTimeout(() => {
+                    // Mover al centro del mockup
+                    ghost.style.top = (destRect.top + (destRect.height / 2)) + 'px';
+                    ghost.style.left = (destRect.left + (destRect.width / 2)) + 'px';
+                    ghost.style.transform = 'scale(1.1) rotate(2deg)';
+                    
+                    setTimeout(() => {
+                        ghost.style.opacity = '0';
+                        ghost.style.transform = 'scale(0.8)';
+                        resolve();
+                    }, 850);
+                }, 100);
+            });
+        }
+
+        function renderElement(step, container, bannerUrl) {
+            if (step.type === 'banner') {
+                const b = document.createElement('div');
+                b.className = 'sites-banner';
+                b.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('${bannerUrl}')`;
+                b.innerHTML = `<h2>${step.title}</h2><p>Distribuido por Google Sites</p>`;
+                container.parentNode.insertBefore(b, container);
+                setTimeout(() => b.style.opacity = '1', 50);
+            } else {
+                const block = document.createElement('div');
+                block.className = 'sites-block';
+                
+                if (step.type === 'text') {
+                    block.innerHTML = `<h4>${step.title}</h4><p style="font-size:0.85rem; color:#666; margin-top:8px; line-height:1.5;">${step.desc}</p>`;
+                } else if (step.type === 'file') {
+                    block.innerHTML = `<h4>${step.title}</h4><div class="drive-pill"><i class="fa-solid ${step.icon}" style="color:${step.color}; font-size:20px;"></i><span>${step.fileName}</span></div>`;
+                } else if (step.type === 'video') {
+                    block.innerHTML = `<h4>${step.title}</h4><div style="aspect-ratio:16/9; background:#000; border-radius:12px; margin-top:10px; display:grid; place-items:center;"><i class="fa-brands fa-youtube" style="color:red; font-size:40px;"></i></div>`;
+                }
+                
+                container.appendChild(block);
+                setTimeout(() => block.classList.add('visible'), 50);
+            }
+        }
+
+        // Auto inicio
+        window.onload = () => runSim('tutorial', document.querySelector('.lesson-card'));
+    </script>
+</body>
+</html>
